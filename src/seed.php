@@ -142,7 +142,7 @@ if (realpath($argv[0] ?? '') === realpath(__FILE__) || php_sapi_name() !== 'cli'
         $r = populateSampleData();
         $msg = "投入完了: users={$r['users']}, quarters=4, schedule_entries={$r['entries']}";
         if (php_sapi_name() === 'cli') {
-            echo "$msg\n仮ログイン用の学番例: B3001 / M1001 / T0001(教員・管理者)\n";
+            echo "$msg\n教員・管理者（開発用）: 0000000（大谷紀子）\n";
         } else {
             header('Content-Type: text/plain; charset=utf-8');
             echo "$msg\n";

@@ -229,21 +229,21 @@ await step('一般ユーザーは管理画面に入れずトップへ戻され�
   await page.waitForURL(`${BASE}/`); // リダイレクトされる
 });
 
-// ---- 後片付け: テストユーザーをAPIで削除（管理者権限が要るためT0001を使用） ----
+// ---- 後片付け: テストユーザーをAPIで削除 ----
 await step('後片付け（テストユーザー削除）', async () => {
-  // T0001はconfig記載の管理者。seed直後はパスワード未設定なので学番のみで入れる。
-  // 既にパスワードが設定されていた場合はforgotでリセットしてから入る。
   const ctx = await browser.newContext();
-  const p = await ctx.newPage();
-  let res = await p.request.post(`${BASE}/api/auth/login`, { data: { student_number: 'T0001' } });
-  if (!res.ok()) {
-    await p.request.post(`${BASE}/api/auth/forgot-password`, { data: { student_number: 'T0001' } });
-    res = await p.request.post(`${BASE}/api/auth/login`, { data: { student_number: 'T0001' } });
+  try {
+    const res = await ctx.request.post(`${BASE}/api/auth/login`, { data: {
+      student_number: process.env.E2E_ADMIN_ID ?? '0000000',
+      password: process.env.E2E_ADMIN_PASSWORD ?? '',
+    } });
+    if (!res.ok() || !(await res.json()).user?.is_admin) throw new Error('開発用管理者でログインできません。E2E_ADMIN_ID / E2E_ADMIN_PASSWORD を確認してください');
+    const users = await (await ctx.request.get(`${BASE}/api/users`)).json();
+    const target = users.users.find((u) => u.student_number === SNUM);
+    if (target && !(await ctx.request.delete(`${BASE}/api/users/${target.id}`)).ok()) throw new Error('テストユーザーを削除できません');
+  } finally {
+    await ctx.close();
   }
-  const users = await (await p.request.get(`${BASE}/api/users`)).json();
-  const target = users.users.find((u) => u.student_number === SNUM);
-  if (target) await p.request.delete(`${BASE}/api/users/${target.id}`);
-  await ctx.close();
 });
 
 await browser.close();
