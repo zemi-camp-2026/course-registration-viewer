@@ -7,7 +7,7 @@ def php_string(value):
 
 
 def generate_config():
-    required = ('FTP_SERVER', 'FTP_USERNAME', 'FTP_PASSWORD', 'DB_PASS')
+    required = ('FTP_SERVER', 'FTP_USERNAME', 'FTP_PASSWORD')
     missing = [name for name in required if not os.environ.get(name, '').strip()]
     if missing:
         raise SystemExit('未設定のSecrets: ' + ', '.join(missing))
@@ -21,7 +21,7 @@ def generate_config():
         'DB_HOST': os.environ.get('DB_HOST') or 'localhost',
         'DB_NAME': os.environ.get('DB_NAME') or os.environ['FTP_USERNAME'],
         'DB_USER': os.environ.get('DB_USER') or os.environ['FTP_USERNAME'],
-        'DB_PASS': os.environ['DB_PASS'],
+        'DB_PASS': (os.environ.get('DB_PASS') or '').strip() or os.environ['FTP_PASSWORD'],
     }
     for name, value in settings.items():
         lines.append(f"define('{name}', {php_string(value)});")

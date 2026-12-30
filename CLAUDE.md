@@ -33,7 +33,7 @@
 
 ### 初回セットアップ
 
-1. フォーク先に `FTP_SERVER`、`FTP_USERNAME`、`FTP_PASSWORD`、`DB_PASS` の4項目をGitHub Secretsとして登録する（導入・運用マニュアル参照）。
+1. フォーク先に `FTP_SERVER`、`FTP_USERNAME`、`FTP_PASSWORD` の3項目をGitHub Secretsとして登録する（導入・運用マニュアル参照）。
 2. GitHub ActionsのDeploy to chobi.netを実行する。設定ファイルをSecretsから生成し、`src/` の中身を `public_html/` に配置する。`init.sql` は公開ディレクトリの外に配置する。
 3. 公開URLにアクセスし、不足テーブルと学期の自動作成を確認する。本番では `/seed.php` を配置・実行しない。
 

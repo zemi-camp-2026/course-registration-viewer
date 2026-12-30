@@ -81,7 +81,7 @@ node run.mjs
 `src/` ディレクトリの中身をそのまま chobi.net の公開ディレクトリに FTP アップロードする。
 
 1. GitHubリポジトリをフォークし、chobi.netに登録する
-2. フォーク先のGitHub Actionsに `FTP_SERVER`、`FTP_USERNAME`、`FTP_PASSWORD`、`DB_PASS` の4項目をSecretsとして登録する（[導入・運用マニュアル](docs/導入・運用マニュアル.md)参照）
+2. フォーク先のGitHub Actionsに `FTP_SERVER`、`FTP_USERNAME`、`FTP_PASSWORD` の3項目をSecretsとして登録する（[導入・運用マニュアル](docs/導入・運用マニュアル.md)参照）
 3. Actionsを有効にしてDeploy to chobi.netを実行する。`config.php` はSecretsから自動生成・配置される
 4. 公開URLにアクセスする。必要なテーブルと初期学期が自動作成されるため、クローン、手動FTP、phpMyAdminでのSQL実行は不要
 
