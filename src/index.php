@@ -1,4 +1,5 @@
 <?php
+// keep-alive: 2026-12-30
 // エントリポイント: すべての /api/* リクエストをここでルーティングする
 
 require_once __DIR__ . '/config.php';
@@ -57,6 +58,7 @@ require_once __DIR__ . '/routes/auth.php';
 require_once __DIR__ . '/routes/quarters.php';
 require_once __DIR__ . '/routes/users.php';
 require_once __DIR__ . '/routes/schedule.php';
+require_once __DIR__ . '/routes/courses.php';
 require_once __DIR__ . '/routes/overview.php';
 
 // ---- ルート照合・ディスパッチ ----

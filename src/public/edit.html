@@ -10,6 +10,7 @@
 <div class="page">
   <div class="controls" id="controls">
     <div class="panel" style="font-weight:bold" id="who"></div>
+    <div class="panel"><a id="course-import" href="/courses.html">授業マスタ取り込み</a></div>
     <div class="panel" id="copy-panel">
       <span class="panel-title">コピー機能<span class="help-icon" tabindex="0">?<span class="help-tooltip">他のユーザーの時間割をコピーして自分の時間割に反映できます。ユーザーを選ぶとプレビューが表示されます。</span></span></span>
       <select id="copy-src"><option value="">コピー元を選択…</option></select>
@@ -283,6 +284,8 @@ function endPreview() {
 
 async function refresh() {
   const q = tabs.selected;
+  document.getElementById('course-import').href = `/courses.html?year=${q.year}`;
+  const catalogRequest = api(`/api/courses/${q.year}`).catch(() => null);
   const data = await api(`/api/users/${me.id}/schedule?quarter=${q.id}`);
   document.getElementById('view-title').textContent = `${data.quarter.label} ｜ 自分の時間割`;
   const entryMap = new Map(data.entries.map((e) => [`${e.day}-${e.period}`, e]));
@@ -343,6 +346,8 @@ async function refresh() {
   document.getElementById('grid').replaceChildren(table);
   setDirty(false);
   await loadSuggestions(q.id);
+  const catalog = await catalogRequest;
+  if (tabs.selected.id === q.id) document.getElementById('course-import').parentElement.hidden = !catalog || (catalog.total > 0 && !me.is_admin);
 }
 
 async function save() {
@@ -368,11 +373,9 @@ async function save() {
       method: 'PUT',
       body: { entries },
     });
+    await refresh();
     status.textContent = '✓ 保存しました';
     status.style.color = '#2e9e44';
-    status.dataset.keep = '1';
-    await refresh();
-    delete status.dataset.keep;
   } catch (err) {
     status.textContent = `保存失敗: ${err.message}`;
     status.style.color = '#d92f2f';

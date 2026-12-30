@@ -11,13 +11,16 @@ $routes[] = [
         getQuarterOr404($quarterId);
         $pdo  = getDB();
         $stmt = $pdo->prepare(
-            'SELECT day_of_week, period, subject_name, COUNT(*) AS cnt
-             FROM schedule_entries
-             WHERE quarter_id = ? AND subject_name != \'\'
+            'SELECT day_of_week, period, subject_name, SUM(cnt) AS cnt FROM (
+                 SELECT day_of_week, period, subject_name COLLATE utf8mb4_bin AS subject_name, 1 AS cnt FROM schedule_entries
+                 WHERE quarter_id = ? AND subject_name != \'\'
+                 UNION ALL
+                 SELECT day_of_week, period, subject_name, 0 AS cnt FROM courses WHERE quarter_id = ?
+             ) AS candidates
              GROUP BY day_of_week, period, subject_name
              ORDER BY cnt DESC, subject_name'
         );
-        $stmt->execute([$quarterId]);
+        $stmt->execute([$quarterId, $quarterId]);
         $grouped = [];
         foreach ($stmt->fetchAll() as $row) {
             $key = $row['day_of_week'] . '-' . $row['period'];

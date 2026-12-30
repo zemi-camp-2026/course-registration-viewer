@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>授業マスタ取り込み｜受講科目登録・閲覧システム</title>
+<link rel="stylesheet" href="/style.css?v=course-preview-2">
+</head>
+<body>
+<div class="page">
+  <div class="card course-import-card">
+    <h2>授業マスタ取り込み</h2>
+    <p>大学配布の時間割PDFまたは変換済みCSVを選択してください。個人の時間割は変更されません。</p>
+    <p>PDFはブラウザ内で解析します（情報システム学科・共通科目）。初回は外部ライブラリの読み込みに時間がかかります。</p>
+    <div class="controls course-import-controls">
+      <label>対象年度 <select id="year" disabled></select></label>
+      <input type="file" id="file" accept=".pdf,.csv" disabled>
+      <button class="btn btn-primary" id="parse" disabled>読み込む</button>
+      <button class="btn btn-ghost" id="cancel" disabled hidden>中止</button>
+    </div>
+    <p id="catalog-status"></p>
+    <p id="status" role="status"></p>
+    <div id="preview" hidden>
+      <h3>取り込み内容の確認</h3>
+      <p id="summary"></p>
+      <div class="panel qtabs course-preview-tabs" id="course-preview-tabs" role="group" aria-label="確認するクォーター"></div>
+      <p class="course-preview-hint">コマを選択すると科目名を確認できます。</p>
+      <div class="course-preview-grid" id="course-preview-grid"></div>
+      <section class="course-slot-details" id="course-slot-details" hidden>
+        <div class="course-slot-heading">
+          <h4 id="course-slot-title"></h4>
+          <button type="button" class="btn btn-ghost btn-sm" id="course-slot-close">閉じる</button>
+        </div>
+        <div class="course-preview-scroll" tabindex="0" aria-label="選択したコマの科目一覧"><ul id="course-slot-names"></ul></div>
+      </section>
+      <p>PDF・CSVに年度情報が含まれないため、対象年度を必ず確認してください。</p>
+      <button class="btn btn-primary" id="save" disabled>登録する</button>
+    </div>
+    <p><a class="link-plain" href="/edit.html">時間割編集に戻る</a></p>
+  </div>
+</div>
+<script src="/app.js"></script>
+<script src="/course-parser/import.js?v=course-preview-2"></script>
+</body>
+</html>

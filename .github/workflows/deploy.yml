@@ -20,6 +20,7 @@ jobs:
           lftp -u "${{ secrets.FTP_USERNAME }},${{ secrets.FTP_PASSWORD }}" \
                "${{ secrets.FTP_SERVER }}" <<SCRIPT
           set ftp:passive-mode yes
+          set cmd:fail-exit yes
           mirror --reverse --verbose \
                  --exclude-glob config.php \
                  --exclude-glob seed.php \

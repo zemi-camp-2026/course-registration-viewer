@@ -22,12 +22,14 @@ jobs:
           sed -i "s/<!-- keep-alive: [0-9-]* -->/<!-- keep-alive: $DATE -->/" src/public/index.html
           grep -q "<!-- keep-alive: $DATE -->" src/public/index.html || \
             { echo "ERROR: keep-alive comment not found"; exit 1; }
+          sed -i "s|^// keep-alive: [0-9-]*$|// keep-alive: $DATE|" src/index.php
+          grep -q "^// keep-alive: $DATE$" src/index.php
 
       - name: Commit and push
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add src/public/index.html
+          git add src/public/index.html src/index.php
           git diff --cached --quiet && echo "No changes" && exit 0
           git commit -m "chore: keep-alive 更新 $(date -u +%Y-%m-%d)"
           git push
@@ -40,6 +42,8 @@ jobs:
           lftp -u "${{ secrets.FTP_USERNAME }},${{ secrets.FTP_PASSWORD }}" \
                "${{ secrets.FTP_SERVER }}" <<SCRIPT
           set ftp:passive-mode yes
+          set cmd:fail-exit yes
           put src/public/index.html -o public_html/public/index.html
+          put src/index.php -o public_html/index.php
           quit
           SCRIPT
