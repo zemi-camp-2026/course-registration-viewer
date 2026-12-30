@@ -33,20 +33,14 @@
 
 ### 初回セットアップ
 
-1. `src/config.example.php` を `src/config.php` にコピーし、DB接続情報を書き換える
-   - `DB_NAME` / `DB_USER`: chobi.net のアカウント名
-   - `DB_PASS`: chobi.net のパスワード
-   - `DB_HOST` は `localhost` のまま
-   - `config.php` は `.gitignore` 済みなのでパスワードを直接書いてOK
-2. FFFTP 等で `src/` の**中身**を chobi.net の `public_html/` にアップロード（`src/` フォルダ自体は作らない）
-   - `.htaccess` も必須（FFFTP で「.ファイルの表示」をONにする。おそらくデフォルトで表示されている。）
-   - 自動デプロイは `init.sql` を `public_html/` の外に配置する。手動配置でも同じ場所に置く。
+1. フォーク先に `FTP_SERVER`、`FTP_USERNAME`、`FTP_PASSWORD`、`DB_PASS` の4項目をGitHub Secretsとして登録する（導入・運用マニュアル参照）。
+2. GitHub ActionsのDeploy to chobi.netを実行する。設定ファイルをSecretsから生成し、`src/` の中身を `public_html/` に配置する。`init.sql` は公開ディレクトリの外に配置する。
 3. 公開URLにアクセスし、不足テーブルと学期の自動作成を確認する。本番では `/seed.php` を配置・実行しない。
 
 ### デプロイ時の注意
 
 - `seed.php` は本番に配置しない（データ破壊のリスク）。`init.sql` は公開ディレクトリの外に配置する。
-- `config.php` はローカル専用。chobi.net にアップロードするがリポジトリには含めない
+- `config.php` はGit管理対象外。本番ではActionsが生成・転送する。設定変更時はSecretsを変更して再デプロイする。
 - `config.example.php` がテンプレート。他の開発者はこれをコピーして使う
 - Docker 環境は環境変数で DB に接続するため、`config.php` のフォールバック値は開発に影響しない
 

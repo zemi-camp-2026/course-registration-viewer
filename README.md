@@ -50,7 +50,7 @@ Docker を起動したら（サンプルデータが自動で入っている状�
 - **「教員」として新規登録** … 誰でもできる。時間割上で赤い「Prof」バッジで表示されるだけ（学年を持たない）。**これだけでは管理者にならない**
 - **管理者権限（管理画面・メンバー削除・年度更新）** … [src/config.php](src/config.php) の `ADMIN_STUDENT_NUMBERS` に学番が載っている人だけに付く
 
-つまり管理者にしたい人は、その学番を config.php に書き足す（登録時・ログイン時に自動で権限が付く）。サンプルでは `0000000`（大谷紀子先生の開発用ID）が管理者に設定済み。本番では先生が管理するIDに書き換えること。
+つまり管理者にしたい人は、その学番を config.php に設定する（登録時・ログイン時に自動で権限が付く）。既定の管理者IDは `0000000`（大谷紀子先生）。本番では必要に応じてSecret `ADMIN_STUDENT_NUMBERS` で変更できる。公開前に先生本人が登録・パスワード設定を行うこと。
 
 ```php
 // src/config.php
@@ -80,11 +80,10 @@ node run.mjs
 
 `src/` ディレクトリの中身をそのまま chobi.net の公開ディレクトリに FTP アップロードする。
 
-1. chobi.net の提供するDBの接続情報を確認する
-2. `src/config.example.php` を `src/config.php` にコピーし、DB接続情報と `ADMIN_STUDENT_NUMBERS` を本番用に変更する
-3. `config.php` を `public_html/` にFTPでアップロードする
-4. GitHub ActionsのSecretsを設定し、Deploy to chobi.netを実行する（手動配置の場合は `src/` の中身に加えて `init.sql` を `public_html/` の外、FTP接続直後の階層に配置。`seed.php` は除外）
-5. 公開URLにアクセスする。必要なテーブルと初期学期が自動作成されるため、phpMyAdminでのSQL実行は不要
+1. GitHubリポジトリをフォークし、chobi.netに登録する
+2. フォーク先のGitHub Actionsに `FTP_SERVER`、`FTP_USERNAME`、`FTP_PASSWORD`、`DB_PASS` の4項目をSecretsとして登録する（[導入・運用マニュアル](docs/導入・運用マニュアル.md)参照）
+3. Actionsを有効にしてDeploy to chobi.netを実行する。`config.php` はSecretsから自動生成・配置される
+4. 公開URLにアクセスする。必要なテーブルと初期学期が自動作成されるため、クローン、手動FTP、phpMyAdminでのSQL実行は不要
 
 `OLAB_ENV` 環境変数が未設定（= production）のため、サンプルデータは投入されず**空の状態から始まる**。学期（1Q〜4Q）は初回アクセス時に自動作成される。各メンバーはログイン画面から新規登録する。
 
