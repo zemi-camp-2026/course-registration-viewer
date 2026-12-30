@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PDF解析 技術検証</title>
+<style>
+body { font: 16px/1.6 system-ui, sans-serif; max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+label { display: block; margin: 1rem 0; }
+button { padding: .5rem 1rem; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #eee; padding: 1rem; max-height: 400px; overflow: auto; }
+</style>
+<h1>時間割PDF解析（ブラウザ検証）</h1>
+<p>PDFはブラウザ内で処理します。DBへの登録は行いません。初回はPython環境のダウンロードが必要です。</p>
+<label>時間割PDF <input type="file" id="pdf" accept=".pdf"></label>
+<label>比較用CSV（任意） <input type="file" id="expected" accept=".csv"></label>
+<button id="run">解析開始</button>
+<button id="cancel" disabled>中止</button>
+<button id="download" disabled>CSVを保存</button>
+<p id="status" role="status">PDFを選択してください。</p>
+<pre id="result"></pre>
+<script type="module" src="app.js"></script>
+</html>
