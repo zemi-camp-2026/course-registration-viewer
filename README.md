@@ -80,10 +80,11 @@ node run.mjs
 
 `src/` ディレクトリの中身をそのまま chobi.net の公開ディレクトリに FTP アップロードする。
 
-1. chobi.net の phpMyAdmin で [init.sql](init.sql) を実行してテーブルを作成
-2. `src/config.php` の DB 接続情報を chobi.net の値に書き換える（`DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS`）
-3. `ADMIN_STUDENT_NUMBERS` を実際の教員の学番に変更
-4. `src/` 以下を FTP でアップロード（`seed.php` は除外）
+1. chobi.net の提供するDBの接続情報を確認する
+2. `src/config.example.php` を `src/config.php` にコピーし、DB接続情報と `ADMIN_STUDENT_NUMBERS` を本番用に変更する
+3. `config.php` を `public_html/` にFTPでアップロードする
+4. GitHub ActionsのSecretsを設定し、Deploy to chobi.netを実行する（手動配置の場合は `src/` の中身に加えて `init.sql` を `public_html/` の外、FTP接続直後の階層に配置。`seed.php` は除外）
+5. 公開URLにアクセスする。必要なテーブルと初期学期が自動作成されるため、phpMyAdminでのSQL実行は不要
 
 `OLAB_ENV` 環境変数が未設定（= production）のため、サンプルデータは投入されず**空の状態から始まる**。学期（1Q〜4Q）は初回アクセス時に自動作成される。各メンバーはログイン画面から新規登録する。
 
@@ -101,7 +102,7 @@ node run.mjs
 | [src/public/](src/public/) | フロント5画面（全体図・ログイン/新規登録・時間割入力・管理・プロフィール） |
 | [docker-compose.yml](docker-compose.yml) | Docker 構成（PHP 8.2 Apache + MySQL 8.0） |
 | [init.sql](init.sql) | MySQL スキーマ定義（テーブル4つ） |
-| [migrations/001_courses.sql](migrations/001_courses.sql) | 既存DBへの授業マスタ追加（アプリ更新前に実行） |
+| [migrations/001_courses.sql](migrations/001_courses.sql) | 授業マスタ追加用の手動SQL（通常は自動初期化で不要） |
 | [e2e/](e2e/) | E2E テスト（Playwright） |
 
 詳しい API 仕様や認証の仕組みは設計書を参照。

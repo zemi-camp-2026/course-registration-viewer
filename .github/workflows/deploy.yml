@@ -3,7 +3,7 @@ name: Deploy to chobi.net
 on:
   push:
     branches: [main]
-    paths: [src/**]
+    paths: [src/**, init.sql, .github/workflows/deploy.yml]
   workflow_dispatch: # 手動実行も可能
 
 jobs:
@@ -21,6 +21,7 @@ jobs:
                "${{ secrets.FTP_SERVER }}" <<SCRIPT
           set ftp:passive-mode yes
           set cmd:fail-exit yes
+          put init.sql -o init.sql
           mirror --reverse --verbose \
                  --exclude-glob config.php \
                  --exclude-glob seed.php \

@@ -34,13 +34,17 @@ function gradeLabel(array $user): string {
  * init.sql を実行してテーブルを作成する（IF NOT EXISTS なので既存なら何もしない）
  */
 function ensureSchema(): void {
+    $pdo = getDB();
+    $count = (int) $pdo->query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_type = 'BASE TABLE' AND table_name IN ('users', 'quarters', 'schedule_entries', 'courses')")->fetchColumn();
+    if ($count === 4) return;
     $paths = [__DIR__ . '/../init.sql', __DIR__ . '/init.sql'];
     foreach ($paths as $path) {
         if (file_exists($path)) {
-            getDB()->exec(file_get_contents($path));
+            $pdo->exec(file_get_contents($path));
             return;
         }
     }
+    throw new RuntimeException('init.sql が見つかりません');
 }
 
 /**
@@ -48,11 +52,7 @@ function ensureSchema(): void {
  */
 function bootstrapQuarters(): void {
     $pdo = getDB();
-    try {
-        $n = (int) $pdo->query('SELECT COUNT(*) FROM quarters')->fetchColumn();
-    } catch (PDOException $e) {
-        return; // テーブル未作成（seed.php で作成される）
-    }
+    $n = (int) $pdo->query('SELECT COUNT(*) FROM quarters')->fetchColumn();
     if ($n > 0) return;
 
     $month     = (int) date('n');
@@ -65,10 +65,13 @@ function bootstrapQuarters(): void {
     else                                  $currentQ = 4;
 
     $labels = ['前期前半(1Q)', '前期後半(2Q)', '後期前半(3Q)', '後期後半(4Q)'];
-    $stmt = $pdo->prepare('INSERT INTO quarters (year, quarter, label, is_active) VALUES (?, ?, ?, ?)');
+    $values = [];
     foreach ($labels as $i => $label) {
-        $stmt->execute([$fiscalYear, $i + 1, "{$fiscalYear}年度{$label}", ($i + 1) === $currentQ ? 1 : 0]);
+        array_push($values, $fiscalYear, $i + 1, "{$fiscalYear}年度{$label}", ($i + 1) === $currentQ ? 1 : 0);
     }
+    $stmt = $pdo->prepare('INSERT IGNORE INTO quarters (year, quarter, label, is_active) VALUES (?, ?, ?, ?), (?, ?, ?, ?), (?, ?, ?, ?), (?, ?, ?, ?)');
+    $stmt->execute($values);
 }
 
+ensureSchema();
 bootstrapQuarters();

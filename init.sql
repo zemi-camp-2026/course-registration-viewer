@@ -1,5 +1,5 @@
 -- 受講科目登録・閲覧システム: MySQL スキーマ定義
--- Docker 初回起動時に自動実行される
+-- Docker 初回起動時およびAPIアクセス時の不足テーブル作成に使用
 
 CREATE TABLE IF NOT EXISTS users (
     id             INT AUTO_INCREMENT PRIMARY KEY,
