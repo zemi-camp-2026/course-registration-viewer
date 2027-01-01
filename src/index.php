@@ -1,5 +1,5 @@
 <?php
-// keep-alive: 2026-12-30
+// keep-alive: 2027-01-01
 // エントリポイント: すべての /api/* リクエストをここでルーティングする
 
 require_once __DIR__ . '/config.php';
